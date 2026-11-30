@@ -14882,7 +14882,8 @@ function o3Note(t){if(!O3)return;var s=String(t),m;O3.msg=s;
   if(/planning the question paper/i.test(s)){O3.ph=1;o3Up(3)}
   else if(m=/worked solutions, questions (\d+)(?: and \d+)? of (\d+)/i.exec(s)){O3.ph=1;o3Up(6+((+m[1]-1)/Math.max(1,+m[2]))*50)}
   else if(/checking every answer/i.test(s)){O3.ph=1;o3Up(60)}
-  else if(/where mistakes can happen/i.test(s)){O3.ph=1;o3Up(66)}
+  else if(/where mistakes can happen/i.test(s)){O3.ph=1;o3Up(64)}
+  else if(/matching each question to its template/i.test(s)){O3.ph=1;o3Up(68)}
   else if(/planning the concepts/i.test(s)){O3.ph=2;o3Up(72)}
   else if(m=/writing concepts (\d+)(?: and \d+)? of (\d+)/i.exec(s)){O3.ph=2;o3Up(74+((+m[1]-1)/Math.max(1,+m[2]))*16)}
   else if(m=/drawing picture (\d+) of (\d+)/i.exec(s)){O3.ph=2;o3Up(91+((+m[1]-1)/Math.max(1,+m[2]))*8)}
@@ -14965,6 +14966,7 @@ async function stZones(k,c){
     var d=await cl(p);if(!d||!Array.isArray(d.items)||d.items.length<B.length)throw new Error('shape');
     B.forEach(function(x,j){var y=d.items[j];c.sol[x].z=((y&&y.zones)||[]).slice(0,4).map(function(z){return{w:String(z.weak||''),p:String(z.where||'')}}).filter(function(z){return z.p})});put(k,c)}
   c.zd=1}
+window.tpTplAdd=async function(k){if(TP.busy||!window.tpTplMap)return;TP.k=k;var c=C(k);if(!c)return;TP.busy=true;TP.err='';tpView();setMsg('matching each question to its template…');try{await tpTplMap(k,c);put(k,c);try{showToast('Templates added: see the template sheets.')}catch(e){}}catch(e){TP.err=errText(e)}TP.busy=false;if(view==='tp')tpView()};
 window.tpZones=async function(k){if(TP.busy)return;TP.k=k;var c=C(k);if(!c)return;TP.busy=true;TP.err='';tpView();try{await stZones(k,c);put(k,c)}catch(e){TP.err=errText(e)}TP.busy=false;if(view==='tp')tpView()};
 function zoneTop(c){if(!c.zw||!c.zw.length)return'';return'<h3>Weak spots to watch in this paper</h3><table><tr><th>Weak spot</th><th>What has gone wrong before</th><th>Habit that prevents it</th></tr>'+c.zw.map(function(w){return'<tr><td>'+H(w.n)+'</td><td>'+H((w.seen||[])[0]||'')+'</td><td>'+H(w.fix||'')+'</td></tr>'}).join('')+'</table>'}
 function zoneQ(s){if(!s.z||!s.z.length)return'';return'<div class="zone"><h3>Where this student can go wrong</h3><ul>'+s.z.map(function(z){return'<li>'+(z.w?'<b>'+H(z.w)+':</b> ':'')+H(z.p)+'</li>'}).join('')+'</ul></div>'}
@@ -14982,7 +14984,8 @@ async function build(k,own){var c=C(k)||{id:k,qs:null,sol:{},ver:null},pre=TP.al
     if(!c.qs){setMsg(pre+'planning the question paper…');await stPlan(k,c);put(k,c)}
     for(var i=0;i<c.qs.length;i+=2){if(c.sol[i]&&(!c.qs[i+1]||c.sol[i+1]))continue;setMsg(pre+'writing worked solutions, questions '+(i+1)+(c.qs[i+1]?' and '+(i+2):'')+' of '+c.qs.length+'…');await stSol(k,c,i);put(k,c)}
     if(!c.ver){setMsg(pre+'checking every answer with a second, independent solve…');await stVer(k,c);put(k,c)}
-    if(!c.zd){setMsg(pre+'noting where mistakes can happen…');try{await stZones(k,c)}catch(e){}put(k,c)}c.done=1;put(k,c);return true
+    if(!c.zd){setMsg(pre+'noting where mistakes can happen…');try{await stZones(k,c)}catch(e){}put(k,c)}
+    if(!c.tm&&window.tpTplMap){setMsg(pre+'matching each question to its template…');try{await tpTplMap(k,c)}catch(e){if(e&&(e.nos||e.code))throw e}put(k,c)}c.done=1;put(k,c);return true
   }catch(e){TP.err=errText(e);return false}}
 window.tpBuild=async function(k){if(TP.busy)return;TP.k=k;var own=isF(k)?null:(TP.paste||'').split('\n').map(function(x){return x.trim()}).filter(function(x){return x.length>8}).slice(0,30);
   TP.busy=true;TP.err='';tpView();await build(k,own);TP.busy=false;if(view==='tp')tpView()};
@@ -14991,7 +14994,7 @@ window.tpAll=async function(){if(TP.busy||O3)return;var L=CHL.filter(function(r)
 window.tpRebuild=function(k){drop(k);delete W()[k];save();TP.pv=null;TP.err='';TP.files=[];tpView()};
 
 /* ---------- the two documents ---------- */
-var CSS='@page{size:A4;margin:16mm 15mm 18mm;@bottom-center{content:counter(page);font:9pt sans-serif;color:#666}}*{box-sizing:border-box}body{font:11.5pt/1.5 Georgia,"Times New Roman",serif;color:#111;margin:0}h1{font:700 19pt/1.2 sans-serif;margin:0 0 4px}h2{font:700 13pt/1.3 sans-serif;margin:0 0 6px;break-after:avoid}h3{font:700 10.5pt/1.3 sans-serif;margin:12px 0 4px;text-transform:uppercase;letter-spacing:.04em;color:#333;break-after:avoid}.meta{font:10pt sans-serif;color:#444;margin:0 0 10px}.rule{border-bottom:2px solid #111;margin:6px 0 12px}.note{font:10pt/1.45 sans-serif;border:1px solid #999;padding:6px 9px;margin:0 0 12px}.q{break-inside:avoid;margin:0 0 6mm}.qh{font:700 10.5pt sans-serif;display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #bbb;padding-bottom:2px;margin-bottom:4px}.qh span{font-weight:400;color:#444}.qt{font-size:12pt}.sp{border-left:2px dotted #bbb;margin-top:3mm}table{border-collapse:collapse;width:100%;font:10pt sans-serif;margin:6px 0 12px}td,th{border:1px solid #999;padding:3px 7px;text-align:left}th{background:#eee}.sol{margin:0 0 9mm}.box{border:1.5px solid #111;padding:6px 10px;margin:8px 0;break-inside:avoid}.box h3{margin-top:0}.box p{margin:0}ol.st{padding-left:1.4em;margin:4px 0}ol.st li{margin:0 0 5px;break-inside:avoid}.why{font:10pt/1.4 sans-serif;color:#444}.ans{border:2px solid #111;padding:5px 10px;margin:8px 0;font-weight:700;break-inside:avoid}.warn{font:10pt/1.4 sans-serif;border:2px solid #b00;color:#900;padding:5px 9px;margin:6px 0}.when{font:10pt sans-serif;color:#444;margin:0 0 3px}ul{margin:3px 0;padding-left:1.3em}.chk{font:10.5pt sans-serif;margin:8px 0 0}.pb{break-before:page}.sec{font:700 11pt sans-serif;border-bottom:2px solid #111;margin:6mm 0 4mm;padding-bottom:2px;break-after:avoid}.zone{border:1.5px dashed #1f3a8a;padding:6px 10px;margin:8px 0;break-inside:avoid}.zone h3{margin-top:0}.pb{break-before:auto}.sol{margin:0 0 4mm;padding-top:3mm;border-top:1.5px solid #111}.q{margin:0 0 2.5mm}h3{margin:8px 0 3px}.box,.zone,.ans{margin:5px 0}ol.st li{margin:0 0 3px}';
+var CSS='@page{size:A4;margin:16mm 15mm 18mm;@bottom-center{content:counter(page);font:9pt sans-serif;color:#666}}*{box-sizing:border-box}body{font:11.5pt/1.5 Georgia,"Times New Roman",serif;color:#111;margin:0}h1{font:700 19pt/1.2 sans-serif;margin:0 0 4px}h2{font:700 13pt/1.3 sans-serif;margin:0 0 6px;break-after:avoid}h3{font:700 10.5pt/1.3 sans-serif;margin:12px 0 4px;text-transform:uppercase;letter-spacing:.04em;color:#333;break-after:avoid}.meta{font:10pt sans-serif;color:#444;margin:0 0 10px}.rule{border-bottom:2px solid #111;margin:6px 0 12px}.note{font:10pt/1.45 sans-serif;border:1px solid #999;padding:6px 9px;margin:0 0 12px}.q{break-inside:avoid;margin:0 0 6mm}.qh{font:700 10.5pt sans-serif;display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #bbb;padding-bottom:2px;margin-bottom:4px}.qh span{font-weight:400;color:#444}.qt{font-size:12pt}.sp{border-left:2px dotted #bbb;margin-top:3mm}table{border-collapse:collapse;width:100%;font:10pt sans-serif;margin:6px 0 12px}td,th{border:1px solid #999;padding:3px 7px;text-align:left}th{background:#eee}.sol{margin:0 0 9mm}.box{border:1.5px solid #111;padding:6px 10px;margin:8px 0;break-inside:avoid}.box h3{margin-top:0}.box p{margin:0}ol.st{padding-left:1.4em;margin:4px 0}ol.st li{margin:0 0 5px;break-inside:avoid}.why{font:10pt/1.4 sans-serif;color:#444}.ans{border:2px solid #111;padding:5px 10px;margin:8px 0;font-weight:700;break-inside:avoid}.warn{font:10pt/1.4 sans-serif;border:2px solid #b00;color:#900;padding:5px 9px;margin:6px 0}.when{font:10pt sans-serif;color:#444;margin:0 0 3px}ul{margin:3px 0;padding-left:1.3em}.chk{font:10.5pt sans-serif;margin:8px 0 0}.pb{break-before:page}.sec{font:700 11pt sans-serif;border-bottom:2px solid #111;margin:6mm 0 4mm;padding-bottom:2px;break-after:avoid}.zone{border:1.5px dashed #1f3a8a;padding:6px 10px;margin:8px 0;break-inside:avoid}.zone h3{margin-top:0}.pb{break-before:auto}.sol{margin:0 0 4mm;padding-top:3mm;border-top:1.5px solid #111}.q{margin:0 0 2.5mm}h3{margin:8px 0 3px}.box,.zone,.ans{margin:5px 0}ol.st li{margin:0 0 3px}.tchip{display:inline-block;font:700 9pt/1.3 sans-serif;border:1.5px solid;border-radius:10px;padding:0 7px;margin:1px 3px 1px 0;white-space:nowrap}.tf1{color:#1c64c8;border-color:#1c64c8}.tf2{color:#1f8a43;border-color:#1f8a43}.tf3{color:#c2410c;border-color:#c2410c}.tf4{color:#7048e8;border-color:#7048e8}.tf5{color:#c2255c;border-color:#c2255c}.tf6{color:#0b7285;border-color:#0b7285}.tleg{margin:0 0 8px}.tleg b{font:700 9.5pt sans-serif;margin-right:4px}.tcard{border:1px solid #999;border-left:6px solid #111;padding:6px 10px;margin:0 0 4mm;break-inside:avoid}.tcard .th{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font:700 12.5pt/1.3 sans-serif;margin:0 0 3px}.tcard p{margin:2px 0}.tcard .lb{font:700 9.5pt sans-serif;text-transform:uppercase;letter-spacing:.03em;color:#333}table.ts{margin:4px 0}.ts td,.ts th{font-size:9.5pt;padding:2px 6px;vertical-align:top}.ts td:first-child{font-weight:700;white-space:nowrap}.tex{font-size:10.5pt;background:#f3f4f6;padding:4px 8px;margin:4px 0}.tex ol{margin:2px 0;padding-left:1.3em}.tex li{margin:0}.tw{font:10pt/1.4 sans-serif;margin:3px 0}.tw ul{margin:1px 0}.try{font:700 10pt sans-serif;margin:4px 0 0}.tbox p{margin:2px 0}.tbox .tsp{font:10pt/1.4 sans-serif}.tbox .tst{font:10pt/1.45 sans-serif}.tbox .tst b{font-weight:700}';
 var LASTB='';var LASTB='';function doc(t,body){LASTB=body;return'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(t)+'</title><style>'+CSS+'@media screen{body{max-width:820px;margin:0 auto;padding:16px}}</style></head><body>'+body+'</body></html>'}
 function mk(q){return q.m+' mark'+(q.m>1?'s':'')}
 function sheetDoc(c){var n=title(c.id),ls='',b='<h1>Maths question paper · '+H(n)+'</h1><div class="meta">'+c.qs.length+' questions · Total marks: '+tot(c)+' · No time limit · Study Buddy tutor pack</div><div class="rule"></div><div class="note">Write your answers in a notebook or on separate paper, with the question number beside each answer. Show every step: marks are for method as well as for the answer.</div>';
@@ -15000,18 +15003,18 @@ function sheetDoc(c){var n=title(c.id),ls='',b='<h1>Maths question paper · '+H(
 function keyDoc(c){var n=title(c.id),b='<h1>Answer key and worked solutions · '+H(n)+'</h1><div class="meta">'+c.qs.length+' questions · Total marks: '+tot(c)+' · Study Buddy tutor pack</div><div class="rule"></div>';
   var bad=c.ver?Object.keys(c.ver).filter(function(k){return!c.ver[k].ok}).length:0;
   b+='<div class="note">Every question is repeated in full above its answer. Each one then opens with the solution strategy, then every step with the reason for it, then the other methods and a detailed explanation. The solutions were written with Claude and every answer was then solved a second time independently.'+(bad?' <b>'+bad+' answer'+(bad>1?'s':'')+' marked ⚠ did not match the second solve: please check '+(bad>1?'those':'that one')+' before teaching from it.</b>':' All answers matched the second solve. Please still read them before teaching.')+'</div>';
-  b+=zoneTop(c);b+='<h3>Quick answers</h3><table><tr><th>Q</th><th>Question</th><th>Marks</th><th>Answer</th></tr>';c.qs.forEach(function(q,i){var v=c.ver&&c.ver[i];b+='<tr><td>'+(i+1)+'</td><td>'+H(q.q)+'</td><td>'+q.m+'</td><td>'+(v&&!v.ok?'⚠ ':'')+H(c.sol[i].a)+'</td></tr>'});b+='</table>';
+  b+=zoneTop(c);b+='<h3>Quick answers</h3><table><tr><th>Q</th><th>Question</th>'+(c.tm?'<th>Template</th>':'')+'<th>Marks</th><th>Answer</th></tr>';c.qs.forEach(function(q,i){var v=c.ver&&c.ver[i];b+='<tr><td>'+(i+1)+'</td><td>'+H(q.q)+'</td>'+(c.tm?'<td>'+(window.tpTplChip?tpTplChip(c,i):'')+'</td>':'')+'<td>'+q.m+'</td><td>'+(v&&!v.ok?'⚠ ':'')+H(c.sol[i].a)+'</td></tr>'});b+='</table>';
   c.qs.forEach(function(q,i){var s=c.sol[i],v=c.ver&&c.ver[i];b+='<section class="sol pb"><h2>Question '+(i+1)+' <small style="font:400 10pt sans-serif;color:#444">· '+mk(q)+(q.s?' · '+H(q.s):'')+'</small></h2><div class="qt">'+H(q.q)+'</div>';
     if(v&&!v.ok)b+='<div class="warn">⚠ A second, independent solve gave “'+H(v.ind||'no answer')+'”'+(v.note?' ('+H(v.note)+')':'')+', which does not match the answer below. Please check this question before teaching from it.</div>';
-    b+='<div class="box"><h3>Solution strategy</h3><p>'+H(s.s)+'</p></div><h3>Step-by-step solution</h3><ol class="st">'+s.st.map(function(x){return'<li>'+H(x.d)+(x.w?'<div class="why">Why: '+H(x.w)+'</div>':'')+'</li>'}).join('')+'</ol><div class="ans">Answer: '+H(s.a)+'</div>';b+=zoneQ(s);
+    if(c.tm&&window.tpTplTag)b+=tpTplTag(c,i);b+='<div class="box"><h3>Solution strategy</h3><p>'+H(s.s)+'</p></div><h3>Step-by-step solution</h3><ol class="st">'+s.st.map(function(x){return'<li>'+H(x.d)+(x.w?'<div class="why">Why: '+H(x.w)+'</div>':'')+'</li>'}).join('')+'</ol><div class="ans">Answer: '+H(s.a)+'</div>';b+=zoneQ(s);
     s.m.forEach(function(m){b+='<h3>Alternative method: '+H(m.n)+'</h3>'+(m.w?'<p class="when">Best when: '+H(m.w)+'</p>':'')+'<ol class="st">'+m.s.map(function(x){return'<li>'+H(x)+'</li>'}).join('')+'</ol>'});
     if(s.e)b+='<h3>Why this works</h3><p>'+H(s.e)+'</p>';
     if(s.sl.length)b+='<h3>Common slips</h3><ul>'+s.sl.map(function(x){return'<li>'+H(x)+'</li>'}).join('')+'</ul>';
     if(s.c)b+='<p class="chk"><b>Check:</b> '+H(s.c)+'</p>';
     b+='</section>'});
   return doc('Answer key · '+n,b)}
-function docOf(w){var c=C(TP.k);return w==='q'?sheetDoc(c):keyDoc(c)}
-function fname(w){return'StudyBuddy-'+title(TP.k).replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')+(w==='q'?'-question-paper':'-answer-key')}
+function docOf(w){var c=C(TP.k);if((w==='t'||w==='t2')&&window.tpTplBody)return doc('Template sheet · '+title(c.id),tpTplBody(c,w==='t2'));return w==='q'?sheetDoc(c):keyDoc(c)}
+function fname(w){return'StudyBuddy-'+title(TP.k).replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')+(w==='q'?'-question-paper':w==='t'?'-template-sheet':w==='t2'?'-template-sheet-tutor':'-answer-key')}
 window.tpPrint=function(w){var f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
   f.onload=function(){try{f.contentWindow.focus();f.contentWindow.print()}catch(e){showToast('Printing is blocked here. Use Save as PDF instead.')}setTimeout(function(){try{f.remove()}catch(e){}},120000)};f.srcdoc=docOf(w)};
 function saveBlob(blob,name,okMsg){return(async function(){var D=null;try{D=window.claude&&claude.use?await claude.use('downloads'):null}catch(e){D=null}
@@ -15021,7 +15024,7 @@ window.tpDown=function(w){saveBlob(new Blob([docOf(w)],{type:'text/html'}),fname
 /* real PDF: each page is drawn from the document and packed into a small PDF file */
 var PW=794,PH=1123,PM=57,PS=2;
 function measure(w){docOf(w);var css=CSS.replace(/@page\{[^{}]*\{[^{}]*\}\}/,'').replace('body{','.pg{'),m=document.createElement('div');m.style.cssText='position:absolute;left:-9999px;top:0;width:'+(PW-2*PM)+'px';m.innerHTML='<style>'+css+'</style><div class="pg">'+LASTB+'</div>';document.body.appendChild(m);
-  var base=m.getBoundingClientRect().top,A=[].slice.call(m.querySelectorAll('li,p,tr,h1,h2,h3,.qt,.ans,.warn,.box,.q,.note,.meta,.rule,table,.qh')).filter(function(e){return!(e.tagName==='P'&&e.parentNode.classList.contains('box'))&&!e.closest('.box')||e.classList.contains('box')}).map(function(e){var r=e.getBoundingClientRect();return{t:r.top-base,b:r.bottom-base,h:/^H[123]$/.test(e.tagName),pb:e.classList.contains('pb')||(e.parentNode&&e.parentNode.classList&&e.parentNode.classList.contains('pb')&&e.previousElementSibling==null)}});
+  var base=m.getBoundingClientRect().top,A=[].slice.call(m.querySelectorAll('li,p,tr,h1,h2,h3,.qt,.ans,.warn,.box,.q,.note,.meta,.rule,table,.qh,.tcard')).filter(function(e){return!(e.tagName==='P'&&e.parentNode.classList.contains('box'))&&!e.closest('.box')||e.classList.contains('box')}).map(function(e){var r=e.getBoundingClientRect();return{t:r.top-base,b:r.bottom-base,h:/^H[123]$/.test(e.tagName),pb:e.classList.contains('pb')||(e.parentNode&&e.parentNode.classList&&e.parentNode.classList.contains('pb')&&e.previousElementSibling==null)}});
   var forced=[].slice.call(m.querySelectorAll('.pb')).map(function(e){return e.getBoundingClientRect().top-base});
   var Hc=PH-2*PM-6,total=m.getBoundingClientRect().height,cuts=[0],y=0;
   while(total-y>Hc){var lim=y+Hc,f=forced.filter(function(z){return z>y+4&&z<=lim})[0],c;
@@ -15114,9 +15117,10 @@ function tpView(){
   var k=TP.k,c=C(k),h='<button class="link back" onclick="tpHome()" style="margin-bottom:8px">‹ '+(isF(k)?esc(cname(k)):'Tutor pack')+'</button><h1>'+esc(title(k))+'</h1>';
   if(c&&c.done&&c.qs){var bad=c.ver?Object.keys(c.ver).filter(function(x){return!c.ver[x].ok}).length:0;
     h+='<p class="sub">'+c.qs.length+' questions · '+tot(c)+' marks · no time limit</p>';
-    [['q','Question paper','The questions only, grouped by type, with no space for answers. Hand this to the student.'],['k','Answer key','For every question: the strategy first, then every step with its reason, the other methods, a detailed explanation, common slips and a check.'+(bad?' '+bad+' answer'+(bad>1?'s':'')+' flagged ⚠ for checking.':'')]].forEach(function(x){
+    var mkd=!!W()[k];[['q','Question paper','The questions only, grouped by type, with no space for answers. Hand this to the student.']].concat(c.tm?[['t','Template sheet · student copy','One card per template on this paper: how to spot it, the four steps with the reason for each, a worked example and what to watch for. It shows no question numbers, so the student still has to work out which template each question needs.']]:[]).concat([['k','Answer key','For every question: the strategy first, then every step with its reason, the other methods, a detailed explanation, common slips and a check.'+(c.tm?' Each answer opens with its template.':'')+(bad?' '+bad+' answer'+(bad>1?'s':'')+' flagged ⚠ for checking.':'')]]).concat(c.tm?[['t2','Template sheet · tutor copy','The same cards, plus a grid showing which question uses which template and the marks riding on each'+(mkd?', with the score per template from the marked answer sheet':'')+'. Keep it until after the class.']]:[]).forEach(function(x){
       h+='<div class="card"><b>'+x[1]+'</b><p class="sub" style="margin:4px 0 6px">'+x[2]+'</p><div class="row2"><button class="btn" onclick="tpPdf(\''+x[0]+'\')">Save as PDF</button><button class="btn alt" onclick="tpPrint(\''+x[0]+'\')">Print</button></div><button class="btn alt" onclick="tpDown(\''+x[0]+'\')">Save the web version to send</button><button class="link" onclick="tpPreview(\''+x[0]+'\')" style="margin-top:6px">'+(TP.pv===x[0]?'Hide preview':'Preview')+'</button>'+(TP.pv===x[0]?'<iframe id="tpPv" title="Preview" style="width:100%;height:70vh;border:1px solid var(--line);border-radius:10px;margin-top:8px;background:#fff"></iframe>':'')+'</div>'});
     if(locked()){var ki=h.indexOf('<div class="card"><b>Answer key</b>');if(ki>=0)h=h.slice(0,ki)+lockCard();if(TP.pv==='k')TP.pv=null}else if(window.ROLE!=='tutor')h+='<button class="link" onclick="tpLock()" style="margin:0 0 12px">Lock the answer key again</button>';
+    if(!c.tm&&window.tpTplMap)h+='<div class="card hi"><b>Templates</b> <span class="pill st">new</span><p class="sub" style="margin:4px 0 6px">Match every question on this paper to its template. This adds a template sheet (a student copy, and a tutor copy with a question grid) and puts the template at the top of each answer in the key. Takes about a minute.</p>'+(TP.err?'<div class="fb bad" style="margin:0 0 8px">'+esc(TP.err)+'</div>':'')+'<button class="btn" onclick="tpTplAdd(\''+k+'\')">Add templates to this pack</button></div>';
     if(!c.zd&&!locked())h+='<div class="card"><b>Weak-spot notes</b><p class="sub" style="margin:4px 0 6px">Add a “where mistakes can happen” note to every answer in the key, based on the student’s known weak spots.</p>'+(TP.err?'<div class="fb bad" style="margin:0 0 8px">'+esc(TP.err)+'</div>':'')+'<button class="btn" onclick="tpZones(\''+k+'\')">Add weak-spot notes</button></div>';h+=(window.tpThCard&&!isF(k)?tpThCard(k):'')+markCard(k,c);
     h+='<div class="card"><b>A new paper</b><p class="sub" style="margin:4px 0 6px">Build a fresh paper for this '+(isF(k)?'follow-up':'chapter')+'. The current paper, key and marking are replaced'+(isF(k)?'':', and known weak spots get extra questions')+'.</p><button class="btn alt" onclick="tpRebuild(\''+k+'\')">Start over</button></div>';
     app.innerHTML=h;if(TP.pv){var f=document.getElementById('tpPv');if(f)f.srcdoc=docOf(TP.pv)}return}
@@ -15128,13 +15132,13 @@ function tpView(){
   else h+='<div class="card"><label for="tpPaste"><b>Examples from the tutor’s book (optional)</b></label><p class="sub" style="margin:4px 0 4px">Type or paste them, one per line. Every one goes onto the paper and into the answer key, alongside questions covering the other example types of the chapter.</p><textarea id="tpPaste" rows="5" placeholder="One question per line" oninput="TP_paste(this.value)">'+esc(TP.paste||'')+'</textarea>'+er+'<button class="btn" onclick="tpBuild(\''+k+'\')">Build the paper and key only</button><p class="sub" style="margin:8px 0 0">Questions are written fresh in the style of standard ISC textbook examples. They are not copied from any book.</p></div>';
   if(window.tpThCard&&!isF(k))h+=tpThCard(k);app.innerHTML=h}
 window.TP_paste=function(v){TP.paste=v};
-window.TPX={TP:TP,cname:cname,base:base,isF:isF,cl:cl,wkAll:wkAll,TEACH:TEACH,MATHNOTE:MATHNOTE,saveBlob:saveBlob,errText:errText,rerender:function(){if(view==='tp')tpView()}};
+window.TPX={TP:TP,C:C,W:W,cname:cname,base:base,isF:isF,cl:cl,wkAll:wkAll,TEACH:TEACH,MATHNOTE:MATHNOTE,saveBlob:saveBlob,errText:errText,rerender:function(){if(view==='tp')tpView()}};
 
 /* ---------- hooks ---------- */
 try{var G=GRP.maths;if(G&&!G.some(function(t){return t[0]==='tp'}))G.push(['tp','Tutor']);
   if(window.MSEC)MSEC.forEach(function(s){if(s[0]==='prac'&&s[2].indexOf('tp')<0)s[2].push('tp')});
   if(typeof SECN!=='undefined')SECN.tp='Tutor pack'}catch(e){}
-['tpPdf','tpPrint','tpDown','tpPreview'].forEach(function(n){var f=window[n];window[n]=function(w){if(w==='k'&&locked())return;return f.apply(this,arguments)}});
+['tpPdf','tpPrint','tpDown','tpPreview'].forEach(function(n){var f=window[n];window[n]=function(w){if((w==='k'||w==='t2')&&locked())return;return f.apply(this,arguments)}});
 var _r4=render;render=function(){_r4();if(view==='tp')tpView()};
 try{if(typeof tutorText==='function'){var _tt2=tutorText;tutorText=function(){var t=_tt2.apply(this,arguments);try{if(typeof t!=='string')return t;var w=W(),ks=Object.keys(w).sort(function(a,b){return w[b].ts-w[a].ts}).slice(0,6);
   if(ks.length)t+='\nTutor answer sheets: '+ks.map(function(k){return title(k)+' '+fm(w[k].got)+'/'+w[k].mx+(w[k].weak&&w[k].weak.length?' (weak: '+w[k].weak.map(function(x){return x.name}).join(', ')+')':'')}).join('; ')+'.'}catch(e){}return t}}}catch(e){}
@@ -19199,6 +19203,386 @@ var H0=hashNow();if(H0)go(H0);
 try{render()}catch(e){}
 })();
 /*KNOW-END*/
+</script>
+<!-- WARM: gentle start to each new chapter (warm-up, first try that does not count) -->
+<script>
+/*WARM-START*/
+/*WARM: a gentle start to every new chapter (added 27 Nov 2026, from the Know yourself check-ins: nerves are strongest while
+  learning new work, and calm, small, private first steps help most).
+  1) Quick round: the first time a chapter is opened, a one-minute warm-up, then a first try of up to 3 questions at the
+     gentlest level. The first try has no timer and records no marks, levels, points or history. A slip is saved only as a
+     clue in My mistakes. After that, rounds count as usual.
+  2) Concept Builder: a warm-up screen the first time a chapter is opened.
+  3) Chapter path (sb27): window.SBWARM.first({key,name,p,after}) shows the warm-up (and the first try when the chapter
+     has quick-round questions), then calls after().
+  Student only: other views just see the normal screens. Neutral wording only. */
+(function(){
+'use strict';
+function role(){try{return window.ROLE||ROLE}catch(e){return'student'}}
+function stu(){return role()==='student'}
+function X(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function el(i){return document.getElementById(i)}
+function WM(){if(!S.warm||typeof S.warm!=='object')S.warm={};return S.warm}
+function seen(k){try{return!!WM()[k]}catch(e){return false}}
+function mark(k){if(!stu())return;try{WM()[k]=Date.now();save()}catch(e){}}
+var NOW=null,RUN=null;
+
+/* ---------- shared warm-up card ---------- */
+function body(){return'<div class="card wm"><b>Warm-up: about one minute. Nothing here is marked.</b>'+
+  '<ol class="kyul wml"><li><b>Quiet minute.</b> Read the chapter name. On rough paper, write one line about what you already know that might connect to it.</li>'+
+  '<li><b>One earlier idea.</b> Name an earlier chapter that might help. A guess is fine.</li>'+
+  '<li><b>One thing to look for.</b> Ask yourself: what is this chapter trying to measure, find or describe?</li></ol>'+
+  '<button class="btn alt" id="wmBig" onclick="wmBig()">Show me the big idea (Claude)</button><div id="wmOut" aria-live="polite"></div></div>'}
+window.wmBig=async function(){var o=el('wmOut'),b=el('wmBig');if(!o||!NOW)return;if(b)b.disabled=true;o.textContent='Claude is thinking…';
+  try{var s=await getS();if(!s){o.textContent='Claude is not available here. You can skip this step.';return}
+    var r=await s.json('You help a maths student warm up before a new chapter, in a calm and encouraging tone. Never use the words easy, quick or simple. Chapter: "'+NOW.name+'".\nReply as JSON only: {"idea":"one plain sentence on the big idea of the chapter","earlier":"one earlier school-maths topic it builds on","picture":"one everyday thing it describes"}. Keep each value under 25 words.');
+    if(!r||typeof r!=='object'||!r.idea)throw new Error('shape');
+    o.innerHTML='<div class="kytip"><b>Big idea:</b> '+X(r.idea)+'<br><b>Builds on:</b> '+X(r.earlier)+'<br><b>In daily life:</b> '+X(r.picture)+'</div>'}
+  catch(e){o.textContent=(e&&e.code&&typeof sampleErr==='function')?sampleErr(e):'Claude could not answer just now. You can skip this step.'}
+  finally{if(b)b.disabled=false}};
+
+/* ---------- 1. quick round: warm-up, then a first try that does not count ---------- */
+function hist(m){try{return S.ev.some(function(e){return e&&e.k==='q'&&e.p===m})||(S.l&&S.l[m]>1)}catch(e){return false}}
+var _start=start;
+start=function(m){try{if(stu()&&typeof NM==='object'&&NM[m]&&!seen('r:'+m)&&!hist(m)){NOW={k:'r:'+m,p:m,name:NM[m]};return screenRound()}}catch(e){console.error(e)}
+  return _start(m)};
+function screenRound(){app.innerHTML='<h1>New chapter: '+X(NOW.name)+'</h1><p class="sub">Start gently: a short warm-up, then a first try of three questions that does not count for marks, levels or time.</p>'+body()+
+  '<div class="card hi"><b>Your first try</b><p class="sub" style="margin:4px 0 8px">Three questions at the gentlest level. No timer and no marks. A slip is only saved as a clue in My mistakes.</p><button class="btn" onclick="wmTry()">Start my first try</button></div>'+
+  '<button class="btn alt" onclick="wmPlay()">Skip this: play a normal round</button><button class="link" onclick="wmBack()">← Back to chapters</button>';
+  window.scrollTo(0,0)}
+window.wmBack=function(){var a=NOW&&NOW.after;NOW=null;RUN=null;if(a&&window.chPick)window.chPick();else render();window.scrollTo(0,0)};
+window.wmPlay=function(){if(!NOW)return;var p=NOW.p,k=NOW.k;mark(k);NOW=null;RUN=null;_start(p)};
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+window.wmTry=function(){if(!NOW)return;var p=NOW.p;
+  var c=shuffle(Q.filter(function(q){return q&&q.p===p&&Array.isArray(q.o)&&q.o.length>1&&q.a>=0&&q.a<q.o.length}));
+  c.sort(function(a,b){return(a.l||1)-(b.l||1)});var L=c.slice(0,3);
+  if(!L.length){wmPlay();return}
+  RUN={L:L,i:0,ok:0,done:false};mark(NOW.k);mark('r:'+p);qShow()};
+function qShow(){var R=RUN,q=R.L[R.i],ks;try{ks=optPm('w:'+q.q,q.o)}catch(e){ks=q.o.map(function(_,i){return i})}
+  var h='<div class="meta"><span>First try · '+X(NOW.name)+' · no marks</span><span>'+(R.i+1)+' / '+R.L.length+'</span></div><div class="bar"><i style="width:'+(R.i/R.L.length*100)+'%"></i></div><div class="card"><div class="q">'+X(q.q)+'</div>';
+  ks.forEach(function(k){h+='<button class="opt" id="wo'+k+'" onclick="wmPick('+k+')">'+X(q.o[k])+'</button>'});
+  app.innerHTML=h+'<div id="wfb"></div></div><button class="btn alt" onclick="wmBack()">Stop and go back</button>';window.scrollTo(0,0)}
+function tgName(t){try{return tg(t)[0]}catch(e){return''}}
+window.wmPick=function(k){var R=RUN;if(!R||R.done)return;var q=R.L[R.i];R.done=true;var ok=k===q.a;
+  el('wo'+q.a).classList.add('ok');if(!ok)el('wo'+k).classList.add('bad');
+  var fb;
+  if(ok){R.ok++;fb='<div class="fb ok"><b>Well done.</b> '+X(q.h||'')+'</div>'}
+  else{var tag=(q.t&&q.t[k])||'Careless slip',g=tgName(tag);
+    fb='<div class="fb bad"><b>Not yet, and that is useful to know.</b>'+(g?'<br>Likely blind spot: '+X(g)+'.':'')+'<br><br><b>Right method:</b> '+X(q.h||'')+'</div>';
+    if(stu()){try{mkAdd({src:'First try',topic:NM[q.p]||q.p,q:q.q,o:q.o,a:q.a,pick:k,habit:g,h:q.h,ref:'q:'+q.q});save()}catch(e){}}}
+  el('wfb').innerHTML=fb+'<button class="btn" onclick="wmNext()">'+(R.i+1<R.L.length?'Next question':'Finish')+'</button>'};
+window.wmNext=function(){var R=RUN;if(!R)return;R.i++;if(R.i>=R.L.length)return qEnd();R.done=false;qShow()};
+function qEnd(){var R=RUN;
+  app.innerHTML='<h1>First try done</h1><p class="sub">'+R.ok+' of '+R.L.length+' right. This did not count for marks, levels or time.</p>'+
+    '<div class="card hi"><b>'+(R.ok===R.L.length?'A steady start.':'A good place to begin.')+'</b><p class="sub" style="margin:4px 0 0">'+(R.ok<R.L.length?'Any slip is saved in My mistakes as a clue. ':'')+'The next round counts, and it starts from here.</p></div>'+
+    (NOW&&NOW.after?'<button class="btn" onclick="wmAfter()">Continue with the chapter</button><button class="btn alt" onclick="wmBack()">Back to chapters</button>':'<button class="btn" onclick="wmPlay()">Start a round for marks</button><button class="btn alt" onclick="wmBack()">Back to chapters</button>');
+  RUN=null;window.scrollTo(0,0)}
+
+/* ---------- 2. Concept Builder: warm-up before a chapter opens the first time ---------- */
+function cbHist(id){try{var s=cbSt();return(s.lv&&s.lv[id]!=null)||(s.h&&s.h[id]&&s.h[id].length>0)}catch(e){return false}}
+if(typeof cbOpen==='function'){var _cb=cbOpen;
+  cbOpen=function(id){try{if(stu()&&!seen('c:'+id)&&!cbHist(id)){var c=cbCh(id);NOW={k:'c:'+id,id:id,name:(c&&c.n)||'this chapter'};return screenCb()}}catch(e){console.error(e)}
+    return _cb(id)};
+  window.wmOpenCb=function(){if(!NOW||!NOW.id)return;var id=NOW.id;mark(NOW.k);NOW=null;_cb(id)}}
+function screenCb(){app.innerHTML='<h1>New chapter: '+X(NOW.name)+'</h1><p class="sub">A one-minute warm-up before the questions. Nothing here is marked.</p>'+body()+
+  '<button class="btn" onclick="wmOpenCb()">Open the chapter</button><button class="link" onclick="wmBack()">← Back</button>';window.scrollTo(0,0)}
+
+/* ---------- 3. Chapter path: used by the chapter list (sb27) ---------- */
+function hasQ(p){try{return!!p&&Q.some(function(q){return q&&q.p===p&&Array.isArray(q.o)&&q.o.length>1})}catch(e){return false}}
+window.SBWARM={first:function(o){if(!o||!o.after)return;NOW={k:o.key,name:o.name,p:o.p||null,after:o.after};screenFirst()}};
+function screenFirst(){var ty=hasQ(NOW.p);
+  app.innerHTML='<h1>New chapter: '+X(NOW.name)+'</h1><p class="sub">Start gently: a short warm-up'+(ty?', then a first try of three questions that does not count for marks, levels or time.':'. Nothing here is marked.')+'</p>'+body()+
+    (ty?'<div class="card hi"><b>Your first try</b><p class="sub" style="margin:4px 0 8px">Three questions at the gentlest level. No timer and no marks. A slip is only saved as a clue in My mistakes.</p><button class="btn" onclick="wmTry()">Start my first try</button></div><button class="btn alt" onclick="wmAfter()">Skip: go straight into the chapter</button>':
+        '<button class="btn" onclick="wmAfter()">Begin the chapter</button>')+
+    '<button class="link" onclick="wmBack()">← Back to chapters</button>';window.scrollTo(0,0)}
+window.wmAfter=function(){if(!NOW||!NOW.after)return;var a=NOW.after,k=NOW.k,p=NOW.p;mark(k);if(p)mark('r:'+p);NOW=null;RUN=null;a()};
+
+/* ---------- Know yourself page: list the new behaviour ---------- */
+var _r=render;
+render=function(){var r=_r.apply(this,arguments);
+  try{if(view==='ky'&&app){var ul=app.querySelector('.card.hi .kyul');if(ul&&!ul.querySelector('.wm-li'))ul.insertAdjacentHTML('beforeend','<li class="wm-li">Before each new chapter: a one-minute warm-up and a short first try that does not count.</li>')}}catch(e){}
+  return r};
+})();
+/*WARM-END*/
+</script>
+<!-- CHAPTERS: chapter-first maths home, auto-routing into the right step, resume, Change chapter bar -->
+<script>
+/*CHAPTERS-START*/
+/*CHAPTERS: chapter-first maths (27 Nov 2026). The Maths opening screen is now a list of chapters. The student picks a
+  chapter only; Study Buddy takes her to the right place by itself:
+    - a set left half done: it reopens at the same question;
+    - otherwise the next unfinished step of the chapter path (build concepts, example types with templates,
+      preparation check), starting a set straight away;
+    - first visit to a chapter: the one-minute warm-up (and first try) first, from sb26.
+  "Change chapter" is always in the bar under the top menu. Practise, Learn and Plan & progress sit under "More tools".
+  Builds on the Exam prep tracker (sb23): no progress data is changed, one small record is added: S.prep.res (the set
+  in progress) and S.prep.last (the chapter last opened). Neutral wording only. */
+(function(){
+'use strict';
+function role(){try{return window.ROLE||ROLE}catch(e){return'student'}}
+function stu(){return role()==='student'}
+function E(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+
+var CH=[['se','Sets',3,'I'],['rf','Relations and functions',3,'I'],['an','Angles and arc length',3,'I'],['tf','Trigonometric functions',4,'I'],
+ ['ca','Compound and multiple angles',5,'I'],['qe','Quadratic equations',4,'I'],['iq','Inequalities',2,'I'],['pc','Permutations and combinations',7,'I'],
+ ['bt','Binomial theorem',3,'I'],['lm','Limits',4,'I'],['dv','Differentiation',4,'I'],
+ ['cx','Complex numbers',4,'II'],['ss','Sequence and series',6,'II'],['pt','Points and their coordinates',1,'II'],['sl','The straight line',2,'II'],
+ ['ci','Circles',5,'II'],['co','Conic sections',8,'II'],['pr','Probability',2,'II'],['d3','Introduction to 3D geometry',4,'II'],['st','Measures of dispersion',6,'II']];
+var CHM={};CH.forEach(function(c){CHM[c[0]]=c});
+var UNT={dv:1,co:1,pr:1,d3:1,st:1};
+var QR={cx:'x',pc:'p',bt:'b',ss:'s',sl:'g',ci:'c',tf:'t'};   /* chapter -> quick-round bank, where there is one */
+var SL={concepts:'Step 1 of 3 · Build concepts',templates:'Step 2 of 3 · Example types with templates',prep:'Step 3 of 3 · Preparation check'};
+
+function P(){if(!S.prep)S.prep={ch:{},day:{}};if(!S.prep.ch)S.prep.ch={};if(!S.prep.day)S.prep.day={};return S.prep}
+function Cc(id){return P().ch[id]||null}
+function has(id){var c=Cc(id);if(!c)return false;
+  if((c.sets&&c.sets.length)||(c.seen&&c.seen.length)||(c.best&&c.best.some(function(x){return x>0})))return true;
+  return['ck','tk','cs','ts','em'].some(function(k){return c[k]&&typeof c[k]==='object'&&Object.keys(c[k]).length>0})}
+function taught(id){var c=Cc(id);return c&&c.tau!=null?!!c.tau:!UNT[id]}
+function step(id){var c=Cc(id);return(c&&c.stg)||'concepts'}
+function warmSeen(id){return!!(S.warm&&S.warm['p:'+id])}
+function resOf(id){var r=P().res&&P().res[id];if(!r||!r.V||r.V.v!=='set'||!r.V.qs||!(r.V.i<r.V.qs.length))return null;if(Date.now()-r.t>14*864e5)return null;return r}
+function status(id){var r=resOf(id),c=Cc(id),s;
+  if(!has(id)&&!r)return'New chapter';
+  s=SL[step(id)];if(step(id)==='prep'&&c)s+=' · level '+(c.lv||1);
+  if(r)s+=' · set in progress, question '+(r.V.i+1)+' of '+r.V.qs.length;
+  return s}
+function done3(id){var c=Cc(id);return!!(c&&c.best&&c.best.every(function(x){return x>=1}))}
+function toast(t){try{showToast(t)}catch(e){}}
+
+/* ---------- going into a chapter ---------- */
+var _go=window.prepGo;
+function resume(id){var r=resOf(id);if(!r||typeof window.prepState!=='function')return false;
+  var v=prepState();Object.keys(v).forEach(function(k){delete v[k]});Object.assign(v,JSON.parse(JSON.stringify(r.V)));
+  if(view!=='prep')goView('prep');else render();window.scrollTo(0,0);return true}
+function route(id){try{P().last=id;save()}catch(e){}
+  if(resume(id))return;
+  _go(id);
+  var b=app.querySelector('.card.hi .btn[onclick]');
+  if(b&&/^prep(Learn|Ex|Set)\(/.test(b.getAttribute('onclick')||''))b.click()}
+window.chGo=function(id){var c=CHM[id];if(!c)return;
+  if(stu()&&!warmSeen(id)&&!has(id)&&!resOf(id)&&window.SBWARM){window.SBWARM.first({key:'p:'+id,name:c[1],p:QR[id]||null,after:function(){route(id)}});return}
+  route(id)};
+window.chSteps=function(id){if(id&&CHM[id])_go(id)};
+window.chPick=function(){goView('chs')};
+
+/* ---------- remember a set that is half done ---------- */
+var T=null;
+function later(){clearTimeout(T);T=setTimeout(function(){try{save()}catch(e){}},1200)}
+function snap(v){try{var p=P();p.res=p.res||{};p.res[v.id]={t:Date.now(),V:JSON.parse(JSON.stringify(v))};p.last=v.id;later()}catch(e){}}
+function clearRes(id){try{var p=P();if(p.res&&p.res[id]){delete p.res[id];later()}}catch(e){}}
+var _pn=window.prepNext;
+if(typeof _pn==='function')window.prepNext=function(){var v=window.prepState&&prepState(),id=v&&v.id,end=!!(v&&v.qs&&v.i+1>=v.qs.length);var r=_pn.apply(this,arguments);if(end&&id)clearRes(id);return r};
+var _pb=window.prepBack;
+if(typeof _pb==='function')window.prepBack=function(){var id=null;try{id=P().ret}catch(e){}var r=_pb.apply(this,arguments);if(id)route(id);return r};
+
+/* ---------- the chapter list ---------- */
+function daysLeft(){return Math.max(0,Math.ceil((new Date(2027,0,31)-new Date())/864e5))}
+function row(i,t,s,on,pill){return'<button class="trow" onclick="'+on+'"><span class="tn">'+i+'</span><span class="tt"><b>'+t+'</b><small>'+s+'</small></span>'+(pill||'')+'</button>'}
+function chRow(c,i){var id=c[0],ok=done3(id),r=resOf(id);
+  return row(ok?'✓':(i+1),E(c[1]),E(status(id)),"chGo('"+id+"')",r?'<span class="pill">resume</span>':(taught(id)?'':'<span class="pill">not taught yet</span>'))}
+function chsView(){var last=P().last,L=last&&CHM[last],h='<h1>Which chapter?</h1><p class="sub">Pick a chapter. Study Buddy takes you to the right place and remembers where you stopped. Final exam: '+daysLeft()+' days to go.</p>';
+  if(L&&(has(last)||resOf(last)))h+='<div class="card hi"><div class="eyebrow">Continue where you left</div><p style="margin:4px 0 2px"><b>'+E(L[1])+'</b></p><p class="sub" style="margin:0 0 8px">'+E(status(last))+'</p><button class="btn" onclick="chGo(\''+last+'\')">Continue</button></div>';
+  ['I','II'].forEach(function(t){h+='<div class="card"><div class="ux3h">Term '+t+'</div>'+CH.map(function(c,i){return c[3]===t?chRow(c,i):''}).join('')+'</div>'});
+  var n=0;try{n=mkList().filter(function(m){return!m.fx}).length}catch(e){}
+  h+='<div class="card"><div class="ux3h">More tools</div>'+
+    (n?row('↻','Retry my mistakes',n+' still open',"ux3Retry()"):'')+
+    row('✓','Practise','Quick rounds, timed test, full paper, written answers',"goView('pr')")+
+    row('◷','Learn','Concept map, templates, worked examples, calculus',"goView('cd')")+
+    row('◉','Plan and progress','Exam prep overview, weak spots, Know yourself',"goView('pg')")+'</div>';
+  app.innerHTML=h;window.scrollTo(0,0)}
+
+/* ---------- the bar under the top menu: Change chapter is always there ---------- */
+function chapterId(){try{if(view==='prep'){var v=prepState();return v&&v.id||null}if(view==='ex'&&P().ret)return P().ret}catch(e){}return null}
+function inFlow(){return view==='chs'||view==='prep'||(view==='ex'&&!!(S.prep&&S.prep.ret))}
+function bar(){var id=chapterId(),c=id&&CHM[id],v=null;try{v=view==='prep'?prepState():null}catch(e){}
+  if(view==='chs')return'<div class="chbar"><b>Chapters</b><span><button class="link" onclick="goView(\'pr\')">More tools ›</button></span></div>';
+  if(c)return'<div class="chbar"><span class="chl">Chapter: <b>'+E(c[1])+'</b></span><span><button class="link" onclick="chPick()">Change chapter</button>'+(v&&v.v!=='ch'?'<button class="link" onclick="chSteps(\''+id+'\')">All steps</button>':'')+'</span></div>';
+  return'<div class="chbar"><span class="chl"><b>Exam prep overview</b></span><span><button class="link" onclick="chPick()">← Chapters</button></span></div>'}
+var _sb=subBar;
+subBar=function(){_sb();try{if(grpOf(view)!=='maths')return;var el=document.getElementById('sub');if(!el)return;
+  if(inFlow())el.innerHTML=bar();
+  else if(typeof view==='string'&&view!=='chs')el.insertAdjacentHTML('afterbegin','<div class="chtop"><button class="link" onclick="chPick()">← Chapters</button></div>');
+  var nav=document.getElementById('topnav');if(nav)document.documentElement.style.setProperty('--navh',nav.offsetHeight+'px')}catch(e){}};
+
+/* ---------- wiring ---------- */
+try{var G=GRP.maths;if(G&&!G.some(function(t){return t[0]==='chs'}))G.unshift(['chs','Chapters']);
+  if(typeof SECN!=='undefined')SECN.chs='Chapters';
+  if(typeof GLAST!=='undefined'&&GLAST)GLAST.maths='chs'}catch(e){}
+var _r=render;
+var LANDED=false;
+function ready(){try{return role()!=='pending'&&!document.getElementById('whoScr')&&!window.__boot}catch(e){return false}}
+render=function(){if(window.__boot)return;
+  if(!LANDED&&ready()){LANDED=true;if(view==='pr'||view==='today'||view==='qp'||view==='prep')view='chs'}
+  var req=view;
+  if(req==='chs'){view='pg';_r();view='chs';try{chsView();subBar()}catch(e){console.error(e)}return}
+  var r=_r.apply(this,arguments);
+  try{if(view==='prep'&&typeof prepState==='function'){var v=prepState();if(v&&v.v==='set'&&v.id&&v.qs&&v.i<v.qs.length)snap(v)}}catch(e){}
+  return r};
+
+/* inside a chapter, "choose another chapter" goes to the list, and a chapter picked on the tracker overview opens in the right step */
+document.addEventListener('click',function(ev){try{if(view!=='prep'||!window.prepState)return;
+  var t=ev.target&&ev.target.closest&&ev.target.closest('[onclick]');if(!t)return;var oc=t.getAttribute('onclick')||'',st=prepState(),m=/^prepGo\('([a-z0-9]+)'\)$/.exec(oc);
+  if(oc==='prepOpen()'&&st&&st.v!=='home'){ev.preventDefault();ev.stopPropagation();chPick();return}
+  if(m&&st&&st.v==='home'){ev.preventDefault();ev.stopPropagation();chGo(m[1]);return}
+  if(m&&/^Back to the chapter/.test((t.textContent||'').trim())){ev.preventDefault();ev.stopPropagation();route(m[1])}}catch(e){}},true);
+
+var css=document.createElement('style');css.textContent=
+'.chbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 2px;min-height:40px}.chbar .chl{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
+'.chbar>span:last-child{display:flex;gap:12px;flex:0 0 auto}.chbar .link{font-weight:600;white-space:nowrap}'+
+'.chtop{padding:2px 2px 6px}.chtop .link{font-weight:600}';
+document.head.appendChild(css);
+
+try{if(view==='pr'||view==='today')view='chs';render()}catch(e){}
+})();
+/*CHAPTERS-END*/
+</script>
+<script>
+/* Board marking patterns (Economics, Political Science and Sociology written answers).
+   Patterns taken from the board's Analysis of Pupil Performance report for Economics (2025):
+   how marks are given and where they are commonly lost. Only the answering habits are used,
+   not the report's questions, terms or wording. */
+(function(){
+var SUBS={eco:1,pol:1,soc:1};
+var RULES=[
+ [/\b(defend|refute|do you agree|agree or disagree|true or false|state whether)\b/i,'Stand first','Begin with your stand (Defend / Refute, Agree / Disagree, True / False), then the reason. A good reason without the stand loses the mark.'],
+ [/\b(diagram|draw|graph|curve|illustrate|schedule)\b/i,'Draw it','Draw the diagram rather than describing it. Label both axes and every curve, and show any shift with an arrow.'],
+ [/\b(distinguish|differentiate|differences?|compare|contrast)\b/i,'Same basis','Compare both sides on the same basis, one basis per row (a small table works well). Two separate paragraphs lose marks.'],
+ [/\b(classify|identify|categori[sz]e|name the|which type)\b/i,'Name + reason','Name it, then give the reason that links it to the rule. The label alone earns only part of the marks.'],
+ [/\b(calculate|compute|find the value|find out|work out)\b/i,'Show steps','Write the formula, substitute the values, then give the answer with its unit. Skipped steps lose marks.'],
+ [/\bexample\b/i,'Example','Add a short, concrete example; a definition alone is incomplete.'],
+ [/\b(why|give a reason|give reasons|justify)\b/i,'Answer the why','Give the cause or link that answers "why"; a definition of the term is not the reason.'],
+ [/\b(define|definition|what is meant|meaning of|what is|what are)\b/i,'Key words','Use the exact key words of the definition; a loose, everyday description loses marks.'],
+ [/\b(explain|discuss|describe|elaborate)\b/i,'Explain each point','Give each point a short heading and a line of explanation. A list of words earns little.']
+];
+var GEN='Read the question twice and answer only the part that is asked.';
+function cur(){try{var P=sjPaper(SJV.p);return P&&SUBS[P.sid]?P:null}catch(e){return null}}
+function tips(q,m){var out=[];RULES.forEach(function(r){if(out.length<3&&r[0].test(q))out.push(r)});
+  if(!out.length&&m>=2)out.push(['','Read carefully',GEN]);return out}
+function paint(){var P=cur();if(!P)return;var ps=document.querySelectorAll('#app .sjp');
+  for(var i=0;i<ps.length;i++){var p=ps[i];if(p.querySelector('.sjpat'))continue;var qe=p.querySelector('.sjpq');if(!qe)continue;
+    if(p.querySelector('.opt'))continue; /* options questions: nothing to write */
+    var q=(qe.textContent||''),mm=+((q.match(/\[(\d+)\]\s*$/)||[])[1]||0),t=tips(q,mm);if(!t.length)continue;
+    var d=document.createElement('details');d.className='sjpat';
+    d.innerHTML='<summary>How marks are given</summary>'+t.map(function(x){return'<p><b>'+x[1]+':</b> '+x[2]+'</p>'}).join('');
+    qe.insertAdjacentElement('afterend',d)}}
+var st=document.createElement('style');
+st.textContent='.sjpat{margin:6px 0 8px;padding:6px 10px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:6px;font-size:.92em}.sjpat summary{cursor:pointer;font-weight:600}.sjpat p{margin:4px 0}';
+document.head.appendChild(st);
+try{var tm=0,app0=document.getElementById('app');if(app0)new MutationObserver(function(){if(tm)return;tm=setTimeout(function(){tm=0;paint()},50)}).observe(app0,{childList:true,subtree:true})}catch(e){}
+/* Claude marking: apply the same habits for Economics answers */
+var NOTE='\nAlso mark the way the board does: a stand (defend/refute, true/false) must be stated before the reason; a requested diagram must be drawn with labelled axes and arrows for shifts; distinctions must compare both sides on the same basis; a classification needs its linking reason; calculations need formula, substitution and the unit; asked-for examples must be given. Mention in "missing" any of these the answer skipped.';
+(function(){var g0=window.getS;if(typeof g0!=='function'||g0.__pt)return;var base=null,wrapped=null,FN={json:1,text:1,stream:1,complete:1};
+  function add(x){if(typeof x==='string'&&(x.indexOf('examiner for Economics.')>-1||x.indexOf('examiner for Political Science.')>-1||x.indexOf('examiner for Sociology.')>-1)&&x.indexOf('MARKING POINTS:')>-1&&x.indexOf(NOTE)<0){var i=x.indexOf('\nQUESTION:');return i>-1?x.slice(0,i)+NOTE+x.slice(i):x+NOTE}return x}
+  async function g(){var s=await g0.apply(this,arguments);if(!s)return s;if(s===base&&wrapped)return wrapped;base=s;
+    wrapped=new Proxy(s,{apply:function(t,th,a){a=[].slice.call(a);if(a.length)a[0]=add(a[0]);return Reflect.apply(t,th,a)},
+      get:function(t,k){var v=Reflect.get(t,k);if(typeof v!=='function')return v;if(FN[k])return function(){var a=[].slice.call(arguments);if(a.length)a[0]=add(a[0]);return v.apply(t,a)};return v.bind(t)}});
+    return wrapped}
+  g.__pt=1;g.__ky=g0.__ky;g.__wk=g0.__wk;window.getS=g;try{getS=g}catch(e){}})();
+})();
+</script>
+<script>
+/*TPLPACK-START*/
+/*TPLPACK: templates in the Tutor pack.
+  1. Each question on a chapter paper is matched to its template. The app's own templates (ST + TD: spot it, four steps,
+     why each step, traps, worked example) are used wherever one fits; Claude writes a new template only for a shape the
+     app does not cover yet, and gives every template its colour family.
+  2. Template sheet, student copy: one card per template on the paper, with no question numbers (mapping stays her job).
+  3. Template sheet, tutor copy: the same cards plus a question-to-template grid, the marks riding on each template and,
+     once an answer sheet is marked, the score per template.
+  4. The answer key opens each answer with its template (and a Template column in Quick answers).
+  Stored in the chapter pack as c.tm. Neutral wording only. */
+(function(){
+'use strict';
+var X=window.TPX;if(!X)return;
+var FAM={1:'Standard shape',2:'Formula',3:'Cases and signs',4:'Counting',5:'Proof',6:'Set up and solve'};
+var COL={1:'#1c64c8',2:'#1f8a43',3:'#c2410c',4:'#7048e8',5:'#c2255c',6:'#0b7285'};
+var STGN=(window.STG&&STG.length===4)?STG:['Spot','Set up','Solve','Check'];
+/* which app template chapters belong to each Tutor pack chapter */
+var MAP={qe:['qe'],ie:['li'],ar:['tr'],tg:['tr'],ca:['tr'],pc:['pc'],bt:['bt'],se:['se'],rf:['rf'],lm:['ld'],dv:['ld'],
+  cx:['cx'],ss:['ss'],pt:['sl'],sl:['sl'],ci:['ci'],pr:['pr'],cs:['cs'],td:['td'],md:['st']};
+function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function H(s){return E(s).replace(/\n/g,'<br>')}
+function appT(k){var L=[];try{(MAP[X.base(k)]||[]).forEach(function(cid){(window.ST||[]).forEach(function(c){if(c.id!==cid)return;
+  c.f.forEach(function(f){f[1].forEach(function(p){if(p&&p[0])L.push(p)})})})})}catch(e){}return L}
+function appOne(id){var r=null;try{(window.ST||[]).forEach(function(c){c.f.forEach(function(f){f[1].forEach(function(p){if(p[0]===id)r=p})})})}catch(e){}return r}
+/* one template, whichever source, in one shape */
+function tget(c,id){var tm=c.tm,fam=+(tm.fam&&tm.fam[id])||0,w=(tm.watch&&tm.watch[id])||[];
+  if(tm.nt&&tm.nt[id]){var n=tm.nt[id];return{id:id,n:n.n,sp:n.sp,st:n.st,y:n.y,m:n.m,tr:n.tr,ex:n.ex,f:fam||6,w:w,isNew:1}}
+  var p=appOne(id);if(!p)return null;var d=(window.TD&&TD[id])||{};
+  return{id:id,n:p[1],sp:p[2],st:p[3]||[],y:d.y||[],m:d.m||'',tr:d.t||[],
+    ex:p[4]?{q:p[4],s:(p[5]||[]).map(function(x){return Array.isArray(x)?x[1]:String(x)}),a:p[6]||''}:null,f:fam||2,w:w}}
+function used(c){var o=[],m=c.tm.map||{};c.qs.forEach(function(q,i){var t=m[i];if(t&&o.indexOf(t)<0&&tget(c,t))o.push(t)});return o}
+function qsOf(c,id){var r=[],m=c.tm.map||{};c.qs.forEach(function(q,i){if(m[i]===id)r.push(i)});return r}
+
+/* ---------- matching (Claude) ---------- */
+window.tpTplMap=async function(k,c){
+  var A=appT(k),ids=A.map(function(p){return p[0]});
+  var list=A.length?A.map(function(p){return'- '+p[0]+': '+p[1]+' — spot it: '+p[2]}).join('\n'):'(none yet for this chapter)';
+  var qs=c.qs.map(function(q,i){return(i+1)+'. '+String(q.q).slice(0,260)}).join('\n');
+  var d=await X.cl(X.TEACH+' Every question on a chapter question paper must be matched to its solving TEMPLATE: the standard shape of the problem and the fixed sequence of moves that solves it.\nChapter: '+X.cname(k)+'\nTemplates the student already learns in the app:\n'+list+'\n\nQuestions on the paper:\n'+qs+
+   '\n\nFor each question choose the ONE template that best describes how it is solved. Use an app template whenever one genuinely fits. If none fits, create a new template and reuse it for every question of the same shape. Create as few new templates as possible (at most 7), each general enough to cover a type of question, never a single question. Name templates by the move, not the topic (for example “Complete the square”, not “Circles question”).\n'+
+   'For each NEW template give: "name" (2 to 5 words); "spot" (one sentence: the clues in a question that point to it); "steps": exactly 4 short moves, one for each stage Spot, Set up, Solve, Check; "why": 4 one-sentence reasons, in the same order; "plain": 2 sentences in plain words on what the template does and when to use it; "traps": 2 common mistakes; "example": a short worked example with fresh numbers that is NOT one of the questions above, {"q":"...","steps":["3 to 6 lines"],"a":"..."}.\n'+
+   'Also give EVERY template you used (app or new) a family number: 1 rewrite to a standard shape, 2 use a formula, 3 cases and signs, 4 counting, 5 proof, 6 set up and solve.\n'+X.MATHNOTE+
+   '\nReturn JSON only: {"map":[{"n":1,"t":"app template id, or N1 for a new one"}],"new":[{"id":"N1","name":"","spot":"","steps":["","","",""],"why":["","","",""],"plain":"","traps":["",""],"example":{"q":"","steps":[""],"a":""}}],"fam":{"id":1}}');
+  if(!d||!Array.isArray(d.map))throw new Error('shape');
+  var nt={};(d.new||[]).slice(0,8).forEach(function(n){if(!n||!n.id||!n.name||!Array.isArray(n.steps)||n.steps.length<3)return;var ex=n.example||{};
+    nt[String(n.id)]={n:String(n.name).slice(0,48),sp:String(n.spot||''),st:n.steps.slice(0,4).map(String),y:(n.why||[]).slice(0,4).map(String),m:String(n.plain||''),tr:(n.traps||[]).slice(0,3).map(String),
+      ex:ex.q?{q:String(ex.q),s:(ex.steps||[]).slice(0,8).map(String),a:String(ex.a||'')}:null}});
+  var map={},n=0;d.map.forEach(function(x){var i=+(x&&x.n)-1,t=String(x&&x.t||'').trim();if(!c.qs[i])return;if(ids.indexOf(t)>=0||nt[t]){map[i]=t;n++}});
+  if(n<Math.ceil(c.qs.length/2))throw new Error('shape');
+  var fam={};Object.keys(d.fam||{}).forEach(function(t){var v=Math.round(+d.fam[t]);if(v>=1&&v<=6)fam[t]=v});
+  c.tm={map:map,nt:nt,fam:fam,watch:{},v:1};
+  /* the student's weak spots, tied to the templates (only where they really apply) */
+  var L=[];try{L=X.wkAll(k)||[]}catch(e){}
+  var U=used(c);
+  if(L.length&&U.length){try{
+    var w=await X.cl(X.TEACH+' A template sheet is being made for one particular student. Chapter: '+X.cname(k)+'.\nThe student’s known weak spots, with mistakes really seen:\n'+L.map(function(w,x){return(x+1)+'. '+w.n+(w.seen&&w.seen.length?' — seen: '+w.seen.join(' | '):'')}).join('\n')+
+      '\n\nTemplates:\n'+U.map(function(t){var g=tget(c,t);return'- '+t+': '+g.n+' — steps: '+g.st.join(' → ')}).join('\n')+
+      '\n\nFor each template, list at most 2 weak spots that would really bite while using it, copying the weak spot name exactly, and say at which step and what the slip looks like, in one sentence. Leave the list empty when none really applies. Never invent weak spots. Write about “the student”, never by name or gender. '+X.MATHNOTE+
+      '\nReturn JSON only: {"items":[{"t":"template id","watch":[{"weak":"","where":""}]}]}');
+    (w&&w.items||[]).forEach(function(it){var t=String(it&&it.t||'');if(U.indexOf(t)<0)return;var z=(it.watch||[]).slice(0,2).map(function(x){return{w:String(x&&x.weak||''),p:String(x&&x.where||'')}}).filter(function(x){return x.p});if(z.length)c.tm.watch[t]=z})
+  }catch(e){if(e&&(e.nos||e.code))throw e}}
+  return c.tm};
+
+/* ---------- pieces used by the answer key ---------- */
+function chip(t){return'<span class="tchip tf'+t.f+'">'+E(t.n)+'</span>'}
+window.tpTplChip=function(c,i){var id=c.tm&&c.tm.map[i],t=id&&tget(c,id);return t?chip(t):''};
+window.tpTplTag=function(c,i){var id=c.tm&&c.tm.map[i],t=id&&tget(c,id);if(!t)return'';
+  return'<div class="box tbox" style="border-color:'+COL[t.f]+'"><h3>Template</h3><p>'+chip(t)+' <span class="tsp">'+E(FAM[t.f])+'</span></p>'+(t.sp?'<p class="tsp"><b>Spot it:</b> '+E(t.sp)+'</p>':'')+
+    '<p class="tst">'+t.st.map(function(s,j){return'<b>'+E(STGN[j]||'Step '+(j+1))+':</b> '+E(s)}).join(' → ')+'</p></div>'};
+
+/* ---------- the template sheet ---------- */
+function legend(U,c){var f=[];U.forEach(function(id){var t=tget(c,id);if(f.indexOf(t.f)<0)f.push(t.f)});f.sort();
+  return'<div class="tleg"><b>Colour = kind of move:</b>'+f.map(function(x){return'<span class="tchip tf'+x+'">'+E(FAM[x])+'</span>'}).join('')+'</div>'}
+function card(c,id,no,tutor){var t=tget(c,id),h='<div class="tcard" style="border-left-color:'+COL[t.f]+'"><div class="th"><span>'+no+'. '+E(t.n)+'</span><span class="tchip tf'+t.f+'">'+E(FAM[t.f])+'</span></div>';
+  if(t.sp)h+='<p><span class="lb">Spot it</span> '+H(t.sp)+'</p>';
+  if(t.m)h+='<p><span class="lb">In plain words</span> '+H(t.m)+'</p>';
+  h+='<table class="ts"><tr><th>Stage</th><th>Move</th><th>Why</th></tr>'+t.st.map(function(s,j){return'<tr><td>'+E(STGN[j]||'')+'</td><td>'+H(s)+'</td><td>'+H(t.y[j]||'')+'</td></tr>'}).join('')+'</table>';
+  if(t.ex)h+='<div class="tex"><b>Worked example:</b> '+H(t.ex.q)+(t.ex.s.length?'<ol>'+t.ex.s.map(function(x){return'<li>'+H(x)+'</li>'}).join('')+'</ol>':'')+(t.ex.a?'<b>Answer:</b> '+H(t.ex.a):'')+'</div>';
+  var tr=(t.tr||[]).map(function(x){return'<li>'+H(x)+'</li>'}).concat((t.w||[]).map(function(z){return'<li>'+(z.w?'<b>Known weak spot, '+E(z.w)+':</b> ':'')+H(z.p)+'</li>'}));
+  if(tr.length)h+='<div class="tw"><span class="lb">Watch out</span><ul>'+tr.join('')+'</ul></div>';
+  if(tutor){var q=qsOf(c,id);if(q.length)h+='<p class="try">On this paper: question'+(q.length>1?'s ':' ')+q.map(function(i){return i+1}).join(', ')+'</p>'}
+  return h+'</div>'}
+function score(c){var w=null;try{w=X.W()[c.id]}catch(e){}return w&&w.res?w:null}
+window.tpTplBody=function(c,tutor){var U=used(c),n=X.cname(c.id)+(X.isF(c.id)?' · follow-up':''),
+  b='<h1>Template sheet · '+E(n)+'</h1><div class="meta">'+U.length+' template'+(U.length===1?'':'s')+' · '+(tutor?'tutor copy':'student copy')+' · Study Buddy tutor pack</div><div class="rule"></div>';
+  if(tutor)b+='<div class="note"><b>Tutor copy.</b> It shows which question uses which template, so keep it until after the class: working out the template is part of the practice. A useful check before each question: ask “Which template is this, and what is the Spot move?” before any writing starts.</div>';
+  else b+='<div class="note">A template is the standard shape of a problem and the four moves that solve it: <b>Spot, Set up, Solve, Check</b>. To learn a card, read “Spot it”, cover the table, say the four moves aloud, then check. In the paper, decide which template a question needs <i>before</i> writing anything.</div>';
+  b+=legend(U,c);
+  if(tutor){var m=c.tm.map||{},sc=score(c);
+    b+='<h3>Question grid</h3><table><tr><th>Q</th><th>Question</th><th>Template</th><th>Marks</th>'+(sc?'<th>Scored</th>':'')+'</tr>'+c.qs.map(function(q,i){var t=m[i]&&tget(c,m[i]),r=sc&&sc.res[i];
+      return'<tr><td>'+(i+1)+'</td><td>'+E(String(q.q).length>90?String(q.q).slice(0,88)+'…':q.q)+'</td><td>'+(t?chip(t):'—')+'</td><td>'+q.m+'</td>'+(sc?'<td>'+(r?(Math.round(r.g*2)/2)+'/'+q.m:'not found')+'</td>':'')+'</tr>'}).join('')+'</table>';
+    b+='<h3>Marks riding on each template</h3><table><tr><th>Template</th><th>Questions</th><th>Marks</th>'+(sc?'<th>Scored on the marked sheet</th>':'')+'</tr>'+U.map(function(id){var t=tget(c,id),Q=qsOf(c,id),mk=Q.reduce(function(s,i){return s+c.qs[i].m},0),g=0,mx=0;
+      if(sc)Q.forEach(function(i){var r=sc.res[i];if(r){g+=r.g;mx+=c.qs[i].m}});
+      return'<tr><td>'+chip(t)+'</td><td>'+Q.map(function(i){return i+1}).join(', ')+'</td><td>'+mk+'</td>'+(sc?'<td>'+(mx?(Math.round(g*2)/2)+'/'+mx+(g/mx<.6?' · practise this first':''):'—')+'</td>':'')+'</tr>'}).join('')+'</table>'}
+  else b+='<h3>Templates in this chapter</h3><p>'+U.map(function(id){return chip(tget(c,id))}).join(' ')+'</p>';
+  b+='<h3>The cards</h3>'+U.map(function(id,j){return card(c,id,j+1,tutor)}).join('');
+  var nN=U.filter(function(id){return tget(c,id).isNew}).length;
+  b+='<p class="meta" style="margin-top:6px">'+(nN?(nN>1?nN+' of these templates were':'One of these templates was')+' written with Claude for shapes the app did not cover yet; please read '+(nN>1?'them':'it')+' before teaching. ':'')+'The others are the same templates used in the app’s Templates section.</p>';
+  return b};
+})();
+/*TPLPACK-END*/
 </script>
 
 <script>window.__boot=0;try{render()}catch(e){}</script>
